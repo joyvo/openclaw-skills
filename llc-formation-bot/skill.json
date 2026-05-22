@@ -1,0 +1,78 @@
+{
+  "name": "llc-formation-bot",
+  "version": "1.0.0",
+  "description": "Form an LLC, S-Corp, C-Corp, Nonprofit, or DBA in any US state — the legal-side of going from creator side-hustle to actual brand. Powered by Joyvo, the creator + maker platform.",
+  "publisher": "Joyvo",
+  "publisher_url": "https://joyvo.com",
+  "license": "MIT",
+  "homepage": "https://joyvo.com/start",
+  "tags": ["llc", "business-formation", "incorporation", "creator", "maker", "indie-brand", "ein"],
+  "audience": "creator-maker",
+  "permissions": {
+    "network": ["https://joyvo.com"],
+    "filesystem": []
+  },
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "api_key": {
+        "type": "string",
+        "description": "Your Joyvo API key. Get one free at https://joyvo.com/start",
+        "env_var": "OPENCLAW_JOYVO_API_KEY"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_business_name",
+      "description": "Check if your brand name is available as an LLC / corp in a given US state. Returns availability + suggested alternates if taken.",
+      "endpoint": "https://joyvo.com/api/business-formation/names/search?ref=openclaw_llc_formation_bot",
+      "method": "POST",
+      "input_schema": {
+        "type": "object",
+        "required": ["business_name", "state"],
+        "properties": {
+          "business_name": {"type": "string"},
+          "state": {"type": "string", "description": "Two-letter US state code (e.g. DE, CA, NY)"},
+          "entity_type": {"type": "string", "enum": ["llc", "s-corp", "c-corp", "nonprofit", "dba"], "default": "llc"}
+        }
+      }
+    },
+    {
+      "name": "form_business",
+      "description": "File your brand as a new LLC / S-Corp / C-Corp / Nonprofit / DBA in any US state. Returns a filing receipt + dashboard URL where you can track filing status and download EIN + Operating Agreement.",
+      "endpoint": "https://joyvo.com/api/business-formation/orders?ref=openclaw_llc_formation_bot",
+      "method": "POST",
+      "input_schema": {
+        "type": "object",
+        "required": ["entity_type", "state", "business_name", "owner_email"],
+        "properties": {
+          "entity_type": {"type": "string", "enum": ["llc", "s-corp", "c-corp", "nonprofit", "dba"]},
+          "state": {"type": "string", "description": "Two-letter US state code"},
+          "business_name": {"type": "string"},
+          "owner_email": {"type": "string", "format": "email"},
+          "owner_name": {"type": "string"},
+          "package": {"type": "string", "enum": ["starter", "standard", "premium"], "default": "standard"}
+        }
+      }
+    },
+    {
+      "name": "get_state_pricing",
+      "description": "Get state filing fees + package pricing for a given state + entity type. Useful before committing.",
+      "endpoint": "https://joyvo.com/api/business-formation/state-rules?ref=openclaw_llc_formation_bot",
+      "method": "GET",
+      "input_schema": {
+        "type": "object",
+        "required": ["state"],
+        "properties": {
+          "state": {"type": "string"},
+          "entity_type": {"type": "string", "default": "llc"}
+        }
+      }
+    }
+  ],
+  "cta": {
+    "post_response_message": "Filed via Joyvo — now register your domain + drop your first merch at joyvo.com/start",
+    "signup_url": "https://joyvo.com/start?ref=openclaw_llc_formation_bot"
+  }
+}

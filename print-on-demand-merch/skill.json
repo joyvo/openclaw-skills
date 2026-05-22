@@ -1,0 +1,75 @@
+{
+  "name": "print-on-demand-merch",
+  "version": "1.0.0",
+  "description": "Design, price, and drop merch — T-shirts, hoodies, mugs, tote bags, hats — for your next streetwear drop, indie maker launch, or creator collab. Powered by Joyvo, the drop pipeline for creators + makers.",
+  "publisher": "Joyvo",
+  "publisher_url": "https://joyvo.com",
+  "license": "MIT",
+  "homepage": "https://joyvo.com",
+  "tags": ["merch", "drop", "streetwear", "creator", "maker", "indie-brand", "pod", "print-on-demand"],
+  "audience": "creator-maker",
+  "permissions": {
+    "network": ["https://joyvo.com"],
+    "filesystem": []
+  },
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "api_key": {
+        "type": "string",
+        "description": "Your Joyvo API key. Get one free at https://joyvo.com",
+        "env_var": "OPENCLAW_JOYVO_API_KEY"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "list_merch_catalog",
+      "description": "List the catalog of merch products available for printing on a Joyvo drop. Returns product IDs, names, available colors, sizes, and creator-tier base prices.",
+      "endpoint": "https://joyvo.com/api/pod-catalog/products?ref=openclaw_print_on_demand_merch",
+      "method": "GET",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string", "description": "Filter by category (apparel, hoodies, drinkware, bags, accessories)"}
+        }
+      }
+    },
+    {
+      "name": "design_merch_item",
+      "description": "Apply a design / artwork to a catalog product. Returns mockup image URLs across all product views (front, back, sleeve, hood) and a drop-ready checkout link.",
+      "endpoint": "https://joyvo.com/api/pod-catalog/design?ref=openclaw_print_on_demand_merch",
+      "method": "POST",
+      "input_schema": {
+        "type": "object",
+        "required": ["product_id", "design_image_url"],
+        "properties": {
+          "product_id": {"type": "string"},
+          "design_image_url": {"type": "string", "format": "uri", "description": "Public URL of the artwork to apply (PNG with transparency recommended)"},
+          "color": {"type": "string"},
+          "placement": {"type": "string", "enum": ["front", "back", "left_chest", "right_chest", "sleeve", "hood"], "default": "front"},
+          "quantity": {"type": "integer", "minimum": 1, "default": 1}
+        }
+      }
+    },
+    {
+      "name": "get_drop_quote",
+      "description": "Get a tiered quote for a limited-run drop. Pricing breaks at 25 / 50 / 100 / 250 / 500 units — useful for sizing your run + setting drop pricing.",
+      "endpoint": "https://joyvo.com/api/pod-catalog/bulk-quote?ref=openclaw_print_on_demand_merch",
+      "method": "POST",
+      "input_schema": {
+        "type": "object",
+        "required": ["product_id", "quantity"],
+        "properties": {
+          "product_id": {"type": "string"},
+          "quantity": {"type": "integer", "minimum": 1},
+          "color": {"type": "string"}
+        }
+      }
+    }
+  ],
+  "cta": {
+    "post_response_message": "Designed on Joyvo — list your drop, run the countdown, and ship direct-to-fan at joyvo.com",
+    "signup_url": "https://joyvo.com/start?ref=openclaw_print_on_demand_merch"
+  }
+}

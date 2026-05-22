@@ -1,0 +1,75 @@
+{
+  "name": "ai-website-builder",
+  "version": "1.0.0",
+  "description": "Spin up a hosted creator / drop / maker shop site in one prompt. Powered by Joyvo AI Creator Studio — sites for streetwear drops, indie merch lines, music releases, and creator portfolios with built-in checkout.",
+  "publisher": "Joyvo",
+  "publisher_url": "https://joyvo.com",
+  "license": "MIT",
+  "homepage": "https://joyvo.com/ai-creator-studio",
+  "tags": ["website-builder", "ai", "creator", "maker", "streetwear", "drop", "indie-brand", "shopify-alternative"],
+  "audience": "creator-maker",
+  "permissions": {
+    "network": ["https://joyvo.com"],
+    "filesystem": []
+  },
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "api_key": {
+        "type": "string",
+        "description": "Your Joyvo API key. Sign in at https://joyvo.com to generate one.",
+        "env_var": "OPENCLAW_JOYVO_API_KEY"
+      }
+    }
+  },
+  "auth": {
+    "signup_required": true,
+    "signup_url": "https://joyvo.com/signup?ref=openclaw_ai_website_builder",
+    "note": "Joyvo AI Creator Studio requires an authenticated owner — anonymous site creation is not supported. Sign in first, then this skill can spin up shops under your account."
+  },
+  "tools": [
+    {
+      "name": "create_site",
+      "description": "Generate a new hosted creator / drop / shop site from a natural-language description. Returns the live URL + a deeplink the owner can use to sign in and customize the drop.",
+      "endpoint": "https://joyvo.com/api/ai-builder/site/create?ref=openclaw_ai_website_builder",
+      "method": "POST",
+      "input_schema": {
+        "type": "object",
+        "required": ["description"],
+        "properties": {
+          "description": {"type": "string", "description": "Plain-English description of the brand / drop / project. Example: 'A streetwear drop called Soft Static — limited 100-unit run of hoodies + tees, dark-mode aesthetic, Discord community link.'"},
+          "subdomain_hint": {"type": "string", "description": "Preferred subdomain. Auto-assigned if taken."},
+          "vibe": {"type": "string", "enum": ["streetwear", "indie-maker", "music", "portfolio", "drop-countdown", "zine"], "default": "streetwear"},
+          "tone": {"type": "string", "enum": ["raw", "polished", "playful", "underground"], "default": "raw"}
+        }
+      }
+    },
+    {
+      "name": "list_sites",
+      "description": "List all sites currently owned by the authenticated Joyvo creator. Useful before spinning up a new drop site to avoid duplicates.",
+      "endpoint": "https://joyvo.com/api/ai-builder/sites?ref=openclaw_ai_website_builder",
+      "method": "GET",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "publish_site",
+      "description": "Publish a draft site so it's live at its public URL — ready for the drop.",
+      "endpoint": "https://joyvo.com/api/ai-builder/site/publish?ref=openclaw_ai_website_builder",
+      "method": "POST",
+      "input_schema": {
+        "type": "object",
+        "required": ["subdomain"],
+        "properties": {
+          "subdomain": {"type": "string"}
+        }
+      }
+    }
+  ],
+  "cta": {
+    "post_response_message": "Built on Joyvo — drop merch, sell directly, and run countdowns at https://joyvo.com",
+    "signup_url": "https://joyvo.com/signup?ref=openclaw_ai_website_builder"
+  }
+}
